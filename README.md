@@ -22,7 +22,7 @@ Cada ciertas preguntas alcanzas una **zona segura**. Puedes retirarte y activar 
 
 1. Elige **3 o 5 zonas seguras** en la pantalla de inicio
 2. Presiona **COMENZAR** y luego **INICIAR**
-3. Responde cada pregunta en **30 segundos**
+3. Responde cada pregunta en **15 segundos**
 4. Al llegar a una zona segura, decide si seguir o retirarte
 5. Si pierdes, la ruleta de castigo decide tu destino
 

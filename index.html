@@ -77,30 +77,21 @@
     .ladder-item.passed { opacity: 0.9; border-left: 3px solid #22c55e; }
     .ladder-item.milestone { border-left: 3px solid #ffd700; }
 
-    .volume-bar {
-      position: fixed; bottom: 20px; right: 20px;
-      backdrop-filter: blur(14px);
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 14px; padding: 8px 14px;
-      z-index: 999;
-      display: flex; flex-direction: column; gap: 4px;
-      min-width: 130px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.12);
-    }
-    .volume-bar .vol-row { display: flex; align-items: center; gap: 5px; }
-    .volume-bar .vol-icon { font-size: 0.85em; min-width: 18px; text-align: center; }
-    .volume-bar input[type="range"] {
-      width: 60px; height: 3px;
+    .vol-slider {
+      width: 100%; height: 4px;
       -webkit-appearance: none; appearance: none;
-      background: rgba(255,255,255,0.3); border-radius: 2px; outline: none;
+      background: rgba(100,116,139,0.25); border-radius: 4px; outline: none;
     }
-    .volume-bar input[type="range"]::-webkit-slider-thumb {
+    .vol-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 10px; height: 10px; border-radius: 50%;
-      background: white; cursor: pointer;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #06b6d4; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    .volume-bar .vol-pct { font-size: 0.65em; min-width: 22px; color: rgba(255,255,255,0.7); }
+    .vol-slider::-moz-range-thumb {
+      width: 16px; height: 16px; border: none; border-radius: 50%;
+      background: #06b6d4; cursor: pointer;
+    }
     .level-selector label { margin: 0 8px; font-size: 0.9em; cursor: pointer; }
     .level-selector input[type="radio"] { accent-color: #06b6d4; margin-right: 3px; }
   </style>
@@ -112,20 +103,10 @@
     <div class="absolute w-72 h-72 bg-yellow-200/40 rounded-full blur-3xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 floating" style="animation-delay:1s"></div>
   </div>
 
-  <div class="volume-bar text-white/80">
-    <div class="vol-row">
-      <span id="musicIcon" class="vol-icon cursor-pointer" onclick="toggleMute('music')">🍺</span>
-      <input type="range" id="musicVolume" min="0" max="100" value="40">
-      <span class="vol-pct" id="musicVolumeLabel">40%</span>
-    </div>
-    <div class="vol-row">
-      <span id="sfxIcon" class="vol-icon cursor-pointer" onclick="toggleMute('sfx')">🍸</span>
-      <input type="range" id="sfxVolume" min="0" max="100" value="70">
-      <span class="vol-pct" id="sfxVolumeLabel">70%</span>
-    </div>
-  </div>
-
   <div id="startScreen" class="relative z-10 w-full max-w-2xl mx-auto glass rounded-[32px] p-10 text-slate-800 text-center">
+    <button id="settingsBtn" type="button" onclick="openSettings()" title="Ajustes de sonido" aria-label="Ajustes de sonido" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/40 hover:bg-white/70 transition flex items-center justify-center text-slate-700 shadow">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+    </button>
     <div id="startContent">
       <h1 class="text-4xl lg:text-5xl font-bold leading-tight mb-4">
         🍺 ¿Quién quiere ser <span id="startHighlight" class="text-cyan-600">el Borracho?</span>
@@ -148,7 +129,7 @@
     <div id="readyContent" class="hidden">
       <div class="mb-6"><i data-lucide="play-circle" class="w-12 h-12 text-cyan-500"></i></div>
       <h2 class="text-3xl font-bold mb-4">¿Listo para jugar?</h2>
-      <p class="text-slate-600 mb-2">Tendrás 30 segundos por pregunta.</p>
+      <p class="text-slate-600 mb-2">Tendrás 15 segundos por pregunta.</p>
       <p class="text-slate-600 mb-6">Usa tus comodines sabiamente.</p>
       <div id="loadingPreguntas" class="text-sm text-slate-500 mb-4">⏳ Preparando preguntas...</div>
       <button id="btnIniciar" class="bg-cyan-500 text-white px-12 py-4 rounded-3xl font-bold text-xl shadow-xl hover:scale-105 transition pulse-soft disabled:opacity-40 disabled:cursor-not-allowed" onclick="startGame()" disabled>🚀 INICIAR</button>
@@ -224,6 +205,45 @@
 
   <div class="fixed bottom-4 left-0 w-full text-center z-40 text-xs text-slate-400 pointer-events-none">
     <span class="glass inline-block px-3 py-1 rounded-full pointer-events-auto">⚡ Powered by jhonvega</span>
+  </div>
+
+  <div id="settingsModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center" style="display:none;" onclick="if(event.target===this) closeSettings()">
+    <div class="glass rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="settings" class="w-6 h-6"></i> Ajustes de sonido</h2>
+        <button type="button" onclick="closeSettings()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/40 hover:bg-white/70 transition flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="space-y-4">
+        <div class="glass rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-semibold">Música</span>
+            <span class="text-sm text-slate-500" id="musicVolumeLabel">40%</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="musicIcon" class="cursor-pointer text-lg" onclick="toggleMute('music')">🍺</span>
+            <input type="range" id="musicVolume" min="0" max="100" value="40" class="vol-slider flex-1">
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-semibold">Efectos de sonido</span>
+            <span class="text-sm text-slate-500" id="sfxVolumeLabel">70%</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="sfxIcon" class="cursor-pointer text-lg" onclick="toggleMute('sfx')">🍸</span>
+            <input type="range" id="sfxVolume" min="0" max="100" value="70" class="vol-slider flex-1">
+          </div>
+        </div>
+        <label class="glass rounded-2xl p-4 flex items-center justify-between gap-4 cursor-pointer">
+          <span class="text-left">
+            <span class="text-sm font-semibold block">Sonidos exóticos</span>
+            <span class="text-xs text-slate-500">Memes y audios graciosos. Si lo apagas, al perder suena un tono simple.</span>
+          </span>
+          <input type="checkbox" id="exoticSounds" class="w-5 h-5 accent-cyan-500 shrink-0">
+        </label>
+      </div>
+      <button type="button" onclick="closeSettings()" class="mt-6 w-full bg-cyan-500 text-white px-6 py-3 rounded-2xl font-semibold shadow hover:scale-105 transition">Listo</button>
+    </div>
   </div>
 
   <div id="modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center" style="display:none;">

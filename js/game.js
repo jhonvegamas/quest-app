@@ -2,12 +2,15 @@
 
 function gLog(msg) { console.log('[game ' + new Date().toISOString().substr(11,12) + '] ' + msg); }
 
+const QUESTION_TIME = 15;
+const TIMER_WARN_AT = 5;
+
 let questionsDB           = [];
 let currentQuestion       = 0;
 let currentPrize          = 0;
 let lifelines             = { '5050': true, 'phone': true, 'public': true };
 let timer;
-let timeLeft              = 30;
+let timeLeft              = QUESTION_TIME;
 let shuffledQuestions     = [];
 let used5050              = false;
 let currentCorrectIndex   = 0;
@@ -129,15 +132,12 @@ function loadQuestionWithSound() {
   const diff = getCurrentDifficulty();
   const phase = getGamePhase();
   gLog('LOAD SOUND phase=' + phase + ' diff=' + diff);
-  let introAudio = null;
-  if (phase !== 'early' && diff === 'dificil') {
-    introAudio = playSfx(audioFiles.suspenso);
-  } else if (phase === 'late' && Math.random() < 0.25) {
-    introAudio = playSfxRandom('inicioPregunta');
+  // Con 15s la música arranca de inmediato (sin esperar intros largas)
+  playQuestionMusic();
+  if (exoticSoundsEnabled()) {
+    if (phase === 'late' && Math.random() < 0.25) playSfxRandom('inicioPregunta');
+    else if (phase !== 'early') playSfxRandomly('faciles', 0.15);
   }
-  if (!introAudio && phase !== 'early') playSfxRandomly('faciles', 0.15);
-  if (introAudio) introAudio.onended = () => playQuestionMusic();
-  else playQuestionMusic();
   loadQuestion();
 }
 
@@ -181,21 +181,40 @@ function loadQuestion() {
 
 function startTimer() {
   clearInterval(timer);
-  timeLeft = 30;
+  timeLeft = QUESTION_TIME;
   document.getElementById('timerDisplay').textContent = timeLeft;
   document.getElementById('timerDisplay').classList.remove('timer-warn');
+  // Cuenta atrás audible (15s) para todas las dificultades, en canal dedicado
+  playCountdown(audioFiles.cuentaAtras);
   timer = setInterval(() => {
     timeLeft--;
     document.getElementById('timerDisplay').textContent = Math.max(0, timeLeft);
-    if (timeLeft <= 10) document.getElementById('timerDisplay').classList.add('timer-warn');
+    if (timeLeft <= TIMER_WARN_AT) document.getElementById('timerDisplay').classList.add('timer-warn');
     else document.getElementById('timerDisplay').classList.remove('timer-warn');
-    if (timeLeft === 10 && getCurrentDifficulty() === 'dificil') playSfx(audioFiles.cuentaAtras);
-    if (timeLeft < 0) { timeLeft = 0; clearInterval(timer); }
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      handleTimeout();
+    }
   }, 1000);
+}
+
+function handleTimeout() {
+  timeLeft = 0;
+  document.getElementById('timerDisplay').textContent = '0';
+  if (sfxPlayer.audio) sfxPlayer.audio.onended = null;
+  stopCountdown();
+  stopAmb();
+  const buttons = document.querySelectorAll('.answer');
+  buttons.forEach(b => b.disabled = true);
+  buttons[currentCorrectIndex].classList.add('correct');
+  gLog('TIMEOUT');
+  playLoseSound();
+  setTimeout(() => showLoseRoulette(), 2500);
 }
 
 function checkAnswer(selectedIndex) {
   clearInterval(timer);
+  stopCountdown();
   if (sfxPlayer.audio) sfxPlayer.audio.onended = null;
   stopAmb();
   const q = shuffledQuestions[currentQuestion];
@@ -224,7 +243,7 @@ function checkAnswer(selectedIndex) {
       if (wasMilestone && currentQuestion < getTotalQuestions()) {
         const m = getMilestones();
         const milestoneIdx = m.indexOf(currentQuestion - 1);
-        if (milestoneIdx === 1) playSfx('assets/audio/preguntas-faciles/buenos-dias-estrellitas.mp3');
+        if (milestoneIdx === 1 && exoticSoundsEnabled()) playSfx('assets/audio/preguntas-faciles/buenos-dias-estrellitas.mp3');
         setTimeout(() => showMilestoneChoice(formatDrinks(currentQuestion - 1), currentQuestion - 1), 800);
       } else {
         loadQuestionWithSound();
@@ -234,7 +253,7 @@ function checkAnswer(selectedIndex) {
     buttons[selectedIndex].classList.add('wrong');
     buttons[currentCorrectIndex].classList.add('correct');
     stopAmb();
-    playSfxRandom('incorrectas');
+    playLoseSound();
     setTimeout(() => showLoseRoulette(), 2500);
   }
 }
@@ -310,7 +329,7 @@ function showMilestoneChoice(label, idx) {
     restoreRouletteModal();
     const meme = playSfxRandom('ayudas');
     const result = await spinRoulette(retiroOptions);
-    endGame(false, false, label + ' → ' + (result ? result.emoji + ' ' + result.label : ''));
+    endGame(false, label + ' → ' + (result ? result.emoji + ' ' + result.label : ''));
   };
 }
 
@@ -327,11 +346,12 @@ function goToStart() {
 
 async function showLoseRoulette() {
   const result = await spinRoulette(castigoOptions);
-  endGame(false, false, '', result);
+  endGame(false, '', result);
 }
 
-async function endGame(won, timeout = false, retiredMsg = '', rouletteResult = null) {
+async function endGame(won, retiredMsg = '', rouletteResult = null) {
   clearInterval(timer);
+  stopCountdown();
 
   const t = document.getElementById('endTitle');
   const m = document.getElementById('endMessage');
@@ -347,13 +367,7 @@ async function endGame(won, timeout = false, retiredMsg = '', rouletteResult = n
     return;
   }
 
-  if (timeout) {
-    stopAllAudio();
-    document.getElementById('gameArea').classList.add('hidden');
-    document.getElementById('endScreen').classList.remove('hidden');
-    t.textContent = '⏰ ¡Se acabó el tiempo!';
-    m.textContent = 'No respondiste a tiempo.';
-  } else if (won) {
+  if (won) {
     stopAllAudio();
     document.getElementById('gameArea').classList.add('hidden');
     document.getElementById('endScreen').classList.remove('hidden');

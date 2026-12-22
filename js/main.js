@@ -59,3 +59,27 @@ window.onclick = function(e) {
   const modal = document.getElementById('modal');
   if (e.target === modal) closeModal();
 };
+
+// Ajustes de sonido (engranaje en la card principal)
+function openSettings() {
+  const m = document.getElementById('settingsModal');
+  if (!m) return;
+  m.classList.remove('hidden');
+  m.style.display = 'flex';
+  try { lucide.createIcons(); } catch (e) {}
+}
+
+function closeSettings() {
+  const m = document.getElementById('settingsModal');
+  if (!m) return;
+  m.style.display = 'none';
+  m.classList.add('hidden');
+}
+
+window.addEventListener('DOMContentLoaded', function () {
+  const chk = document.getElementById('exoticSounds');
+  if (chk) {
+    chk.checked = exoticSoundsEnabled();
+    chk.addEventListener('change', function () { setExoticSounds(this.checked); });
+  }
+});
