@@ -208,13 +208,13 @@
   </div>
 
   <div id="settingsModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center" style="display:none;" onclick="if(event.target===this) closeSettings()">
-    <div class="glass rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800">
+    <div class="bg-white rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800 shadow-2xl">
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="settings" class="w-6 h-6"></i> Ajustes de sonido</h2>
-        <button type="button" onclick="closeSettings()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/40 hover:bg-white/70 transition flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeSettings()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 transition flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="space-y-4">
-        <div class="glass rounded-2xl p-4">
+        <div class="bg-slate-100 rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-semibold">Música</span>
             <span class="text-sm text-slate-500" id="musicVolumeLabel">40%</span>
@@ -224,7 +224,7 @@
             <input type="range" id="musicVolume" min="0" max="100" value="40" class="vol-slider flex-1">
           </div>
         </div>
-        <div class="glass rounded-2xl p-4">
+        <div class="bg-slate-100 rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-semibold">Efectos de sonido</span>
             <span class="text-sm text-slate-500" id="sfxVolumeLabel">70%</span>
@@ -234,7 +234,7 @@
             <input type="range" id="sfxVolume" min="0" max="100" value="70" class="vol-slider flex-1">
           </div>
         </div>
-        <label class="glass rounded-2xl p-4 flex items-center justify-between gap-4 cursor-pointer">
+        <label class="bg-slate-100 rounded-2xl p-4 flex items-center justify-between gap-4 cursor-pointer">
           <span class="text-left">
             <span class="text-sm font-semibold block">Sonidos exóticos</span>
             <span class="text-xs text-slate-500">Memes y audios graciosos. Si lo apagas, al perder suena un tono simple.</span>
@@ -247,7 +247,7 @@
   </div>
 
   <div id="modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center" style="display:none;">
-    <div class="glass rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800 text-center">
+    <div class="bg-white rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800 text-center shadow-2xl">
       <div class="modal-title text-2xl font-bold mb-4" id="modalTitle"></div>
       <div class="modal-text text-base text-slate-600 mb-6" id="modalText"></div>
       <button class="close-modal bg-white text-slate-800 px-6 py-3 rounded-2xl font-semibold shadow hover:scale-105 transition" onclick="closeModal()">Cerrar</button>

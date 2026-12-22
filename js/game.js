@@ -311,7 +311,7 @@ function showMilestoneChoice(label, idx) {
   gLog('MILESTONE label=' + label);
   awaitingMilestoneChoice = true;
   const modal = document.getElementById('modal');
-  modal.innerHTML = '<div class="bg-white/95 backdrop-blur-sm rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800 text-center shadow-2xl">' +
+  modal.innerHTML = '<div class="bg-white rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800 text-center shadow-2xl">' +
     '<div class="text-2xl font-bold mb-4">🍀 ¡ZONA SEGURA! 🍀</div>' +
     '<div class="text-base text-slate-600 mb-6">Estás en <b>' + label + '</b>.<br><br>¿Qué deseas hacer?</div>' +
     '<div class="flex flex-col sm:flex-row gap-3 justify-center">' +

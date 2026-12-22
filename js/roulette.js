@@ -29,7 +29,7 @@ function spinRoulette(options) {
 
     const modal = document.getElementById('modal');
     const itemW = options.length <= 6 ? 120 : 100;
-    let html = '<div class="bg-white/95 backdrop-blur-sm rounded-[32px] p-8 pb-6 max-w-lg w-full mx-4 text-slate-800 text-center shadow-2xl">';
+    let html = '<div class="bg-white rounded-[32px] p-8 pb-6 max-w-lg w-full mx-4 text-slate-800 text-center shadow-2xl">';
     html += '<div class="text-lg font-bold mb-2">🎰 ¡GIRA LA RULETA! 🎰</div>';
     html += '<div class="text-xs text-slate-500 mb-2">Presiona el botón para girar</div>';
 
@@ -133,7 +133,7 @@ window.closeRoulette = function() {
 
 function restoreRouletteModal() {
   const modal = document.getElementById('modal');
-  modal.innerHTML = '<div class="bg-white/95 backdrop-blur-sm rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800 text-center shadow-2xl">' +
+  modal.innerHTML = '<div class="bg-white rounded-[32px] p-8 max-w-md w-full mx-4 text-slate-800 text-center shadow-2xl">' +
     '<div class="modal-title text-2xl font-bold mb-4" id="modalTitle"></div>' +
     '<div class="modal-text text-base text-slate-600 mb-6" id="modalText"></div>' +
     '<button class="close-modal bg-white text-slate-800 px-6 py-3 rounded-2xl font-semibold shadow hover:scale-105 transition" onclick="closeModal()">Cerrar</button></div>';
